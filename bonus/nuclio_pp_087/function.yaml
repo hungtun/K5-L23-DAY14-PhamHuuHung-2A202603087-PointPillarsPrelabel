@@ -1,0 +1,34 @@
+metadata:
+  name: pp-087
+  namespace: nuclio
+  annotations:
+    name: PointPillars 087
+    type: detector
+    supported_shape_types: cuboid
+    spec: |
+      [
+        {"id": 1, "name": "Car", "type": "cuboid"},
+        {"id": 2, "name": "Truck", "type": "cuboid"},
+        {"id": 3, "name": "Bus", "type": "cuboid"},
+        {"id": 4, "name": "Cyclist", "type": "cuboid"},
+        {"id": 5, "name": "Pedestrian", "type": "cuboid"}
+      ]
+spec:
+  description: PointPillars 3D cuboid detector for VF LiDAR (Day 14 bonus)
+  runtime: python:3.10
+  handler: main:handler
+  eventTimeout: 120s
+  build:
+    baseImage: python:3.10-slim
+    directives:
+      preCopy:
+        - kind: RUN
+          value: pip install --no-cache-dir numpy torch --extra-index-url https://download.pytorch.org/whl/cpu
+        - kind: RUN
+          value: mkdir -p /home/nuclio/bin/py3.10-whl && pip download --dest /home/nuclio/bin/py3.10-whl msgpack
+  triggers:
+    myHttpTrigger:
+      kind: http
+      numWorkers: 1
+      attributes:
+        maxRequestBodySize: 33554432
